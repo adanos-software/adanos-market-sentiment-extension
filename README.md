@@ -18,6 +18,12 @@ market sentiment for selected stock tickers from the Adanos Market Sentiment API
 - Store the Adanos API key locally in Chrome local storage.
 - Minimal API host access: `https://api.adanos.org/*`. Page ticker detection is
   activated with `activeTab` only after explicit user action from the popup.
+- Compatible with Adanos Market Sentiment API `1.49.0`, including structured
+  compare-limit and historical data-availability messages.
+
+Every charted `trend_history` value represents its own UTC calendar day. The
+current partial day's value is not expected to equal the selected-period
+`buzz_score`.
 
 ## Links
 

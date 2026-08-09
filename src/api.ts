@@ -53,6 +53,13 @@ type CompareResponse = {
   stocks?: RawSentimentRecord[];
 };
 
+type ApiErrorDetail = {
+  available_since?: unknown;
+  error?: unknown;
+  max_items?: unknown;
+  message?: unknown;
+};
+
 export type CompareRequest = {
   apiKey: string;
   days: number;
@@ -108,6 +115,25 @@ function responseRows(payload: CompareResponse): RawSentimentRecord[] {
   return payload.stocks ?? payload.data ?? payload.results ?? [];
 }
 
+async function structuredErrorMessage(response: Response): Promise<string | null> {
+  try {
+    const payload = (await response.json()) as { detail?: unknown };
+    if (!payload.detail || typeof payload.detail !== "object" || Array.isArray(payload.detail)) return null;
+    const detail = payload.detail as ApiErrorDetail;
+    const message = toStringValue(detail.message) ?? toStringValue(detail.error);
+    if (!message) return null;
+
+    const suffixes: string[] = [];
+    const maxItems = toNumber(detail.max_items);
+    if (maxItems !== null) suffixes.push(`maximum: ${maxItems}`);
+    const availableSince = toStringValue(detail.available_since);
+    if (availableSince) suffixes.push(`available since: ${availableSince}`);
+    return suffixes.length ? `${message} (${suffixes.join("; ")})` : message;
+  } catch {
+    return null;
+  }
+}
+
 export async function compareSentiment({
   apiKey,
   days,
@@ -131,8 +157,10 @@ export async function compareSentiment({
 
   if (!response.ok) {
     if (response.status === 401) throw new Error("The Adanos API key was rejected.");
-    if (response.status === 403) throw new Error("This API key does not have access to the requested data.");
     if (response.status === 429) throw new Error("Rate limit reached. Try again later.");
+    const detail = await structuredErrorMessage(response);
+    if (detail) throw new Error(detail);
+    if (response.status === 403) throw new Error("This API key does not have access to the requested data.");
     throw new Error(`Adanos API request failed with status ${response.status}.`);
   }
 
