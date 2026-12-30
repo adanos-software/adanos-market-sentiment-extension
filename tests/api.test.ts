@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { compareSentiment } from "../src/api";
+import { compareSentiment, periodStart } from "../src/api";
 
 function response(body: unknown, init: ResponseInit = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -40,7 +40,7 @@ describe("Adanos API client", () => {
     });
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [RequestInfo | URL, RequestInit];
-    expect(String(url)).toBe("https://api.adanos.org/news/stocks/v1/compare?tickers=NVDA%2CTSLA&days=7");
+    expect(String(url)).toBe(`https://api.adanos.org/news/stocks/v1/compare?tickers=NVDA%2CTSLA&from=${periodStart(7)}`);
     expect(init?.headers).toMatchObject({ "X-API-Key": "sk_live_test" });
     expect(results[0]).toMatchObject({
       buzzScore: 74.2,

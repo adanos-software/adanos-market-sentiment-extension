@@ -134,6 +134,13 @@ async function structuredErrorMessage(response: Response): Promise<string | null
   }
 }
 
+/** First UTC day of a window of `days` calendar days that ends today. */
+export function periodStart(days: number): string {
+  const start = new Date();
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+  return start.toISOString().slice(0, 10);
+}
+
 export async function compareSentiment({
   apiKey,
   days,
@@ -146,7 +153,7 @@ export async function compareSentiment({
 
   const endpoint = new URL(`${API_BASE_URL}/${STOCK_SOURCES[source].path}/compare`);
   endpoint.searchParams.set("tickers", tickers.join(","));
-  endpoint.searchParams.set("days", String(days));
+  endpoint.searchParams.set("from", periodStart(days));
 
   const response = await fetchImpl(endpoint, {
     headers: {

@@ -253,7 +253,9 @@ async function compareSentiment(settings: Settings, ticker: string): Promise<Sen
 
   const endpoint = new URL(`${API_BASE_URL}/${STOCK_SOURCES[settings.source].path}/compare`);
   endpoint.searchParams.set("tickers", ticker);
-  endpoint.searchParams.set("days", String(settings.days));
+  const from = new Date();
+  from.setUTCDate(from.getUTCDate() - (settings.days - 1));
+  endpoint.searchParams.set("from", from.toISOString().slice(0, 10));
 
   const response = await fetch(endpoint, {
     headers: {
