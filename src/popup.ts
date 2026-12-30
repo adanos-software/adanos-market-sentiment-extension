@@ -184,7 +184,7 @@ function sentimentSummary(value: number | null): string {
 
 function footer(): HTMLElement {
   return el("footer", { class: "footer" }, [
-    el("a", { href: "https://adanos.org", target: "_blank", rel: "noreferrer" }, ["Powered by Adanos"]),
+    el("a", { href: "https://adanos.com", target: "_blank", rel: "noreferrer" }, ["Powered by Adanos"]),
     el("a", { href: "https://api.adanos.org/docs/", target: "_blank", rel: "noreferrer" }, ["API docs"]),
     el("a", { href: "options.html", target: "_blank" }, ["Settings"]),
   ]);
@@ -194,7 +194,7 @@ async function enablePageDetection(): Promise<string> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) return "Open a webpage tab before enabling ticker detection.";
   if (!tab.url || !/^https?:\/\//.test(tab.url)) return "Ticker detection can only be enabled on regular web pages.";
-  if (tab.url.startsWith("https://adanos.org/") || tab.url.startsWith("https://api.adanos.org/")) {
+  if (tab.url.startsWith("https://adanos.com/") || tab.url.startsWith("https://api.adanos.org/")) {
     return "Ticker detection is disabled on Adanos pages.";
   }
 

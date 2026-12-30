@@ -72,9 +72,9 @@ function render(settings: Settings, message = ""): void {
         message ? el("div", { class: "alert" }, [message]) : el("div", { class: "hidden" }),
       ]),
       el("footer", { class: "footer" }, [
-        el("a", { href: "https://adanos.org", target: "_blank", rel: "noreferrer" }, ["Get API key"]),
+        el("a", { href: "https://adanos.com", target: "_blank", rel: "noreferrer" }, ["Get API key"]),
         el("a", { href: "https://api.adanos.org/docs/", target: "_blank", rel: "noreferrer" }, ["API docs"]),
-        el("a", { href: "https://adanos.org/privacy", target: "_blank", rel: "noreferrer" }, ["Privacy"]),
+        el("a", { href: "https://adanos.com/privacy", target: "_blank", rel: "noreferrer" }, ["Privacy"]),
       ]),
     ]),
   );
