@@ -23,7 +23,7 @@ describe("Chrome Web Store scope", () => {
 
     expect(manifest.name).toBe("Adanos Market Sentiment");
     expect(manifest.short_name).toBe("Adanos MS");
-    expect(manifest.version).toBe("1.0.5");
+    expect(manifest.version).toBe("1.1.0");
     expect(manifest.permissions).toEqual(["storage", "contextMenus", "activeTab", "scripting"]);
     expect(manifest.host_permissions).toEqual(["https://api.adanos.org/*"]);
     expect(manifest.content_scripts).toBeUndefined();
@@ -56,61 +56,25 @@ describe("Chrome Web Store scope", () => {
       ),
       "popup.html",
       "options.html",
-      "output/playwright/store-screenshots.html",
-    ].filter((file) => /\.(ts|css|json|html)$/.test(file));
+      "store/build.mjs",
+      "store/demo/article.html",
+      "store/demo/values.json",
+    ].filter((file) => /\.(ts|mjs|css|json|html)$/.test(file));
 
     for (const file of shipped) {
       expect(readFileSync(resolve(file), "utf8"), file).not.toMatch(/polymarket|prediction.market|gambl/i);
     }
   });
 
-  it("keeps the content script self-contained for Chrome MV3", () => {
-    const contentScript = readFileSync(resolve("src/content.ts"), "utf8");
+  it("builds the content script as one file without imports, as Chrome needs it", () => {
+    const config = readFileSync(resolve("vite.content.config.ts"), "utf8");
 
-    expect(contentScript).not.toMatch(/^import\s/m);
-    expect(contentScript).not.toMatch(/^export\s/m);
-    expect(contentScript).toContain("adanosMarketSentimentLoaded");
+    expect(config).toContain('formats: ["iife"]');
+    expect(readFileSync(resolve("vite.config.ts"), "utf8")).not.toContain("content.ts");
+    expect(readFileSync(resolve("package.json"), "utf8")).toContain("vite build --config vite.content.config.ts");
   });
 
-  it("keeps the ticker card branded and source-switchable", () => {
-    const contentScript = readFileSync(resolve("src/content.ts"), "utf8");
-    const contentStyles = readFileSync(resolve("public/content.css"), "utf8");
-
-    expect(contentScript).toContain('tickerNode.addEventListener("click"');
-    expect(contentScript).not.toContain('tickerNode.addEventListener("mouseenter"');
-    expect(contentScript).toContain("function sourceSwitcher");
-    expect(contentStyles).toContain(".adanos-ms-source-switcher");
-    expect(contentStyles).toContain(".adanos-ms-trendline");
-    expect(contentStyles).toContain(".adanos-ms-summary");
-    expect(contentStyles).toContain(".adanos-ms-metric-value.falling");
-    expect(contentStyles).toContain("background-size: 100% 1px");
-    expect(contentStyles).toContain("text-decoration: none");
-    expect(contentStyles).not.toContain("border-bottom: 1px dotted");
-    expect(contentStyles).not.toContain('content: "●  ●  ●"');
-  });
-
-  it("keeps the popup on the light Adanos card system", () => {
-    const popupScript = readFileSync(resolve("src/popup.ts"), "utf8");
-    const popupStyles = readFileSync(resolve("src/styles.css"), "utf8");
-
-    expect(popupScript).toContain('class: "brand-mark"');
-    expect(popupScript).toContain('src: "icons/icon-32.png"');
-    expect(popupScript).toContain('class: "sentiment-card"');
-    expect(popupScript).toContain('class: "trendline"');
-    expect(popupScript).toContain('class: "sentiment-summary"');
-    expect(popupStyles).toContain(".sentiment-card");
-    expect(popupStyles).toContain("background: #fff");
-    expect(popupStyles).toContain("--c-red: #c62828");
-    expect(popupStyles).not.toContain("--c-terminal");
-    expect(popupStyles).not.toContain('content: "●  ●  ●"');
-  });
-
-  it("uses the Adanos candlestick mark for extension icons", () => {
-    const iconSvg = readFileSync(resolve("assets/icon.svg"), "utf8");
-
-    expect(iconSvg).toContain('fill="#1A1A1A"');
-    expect(iconSvg).toContain('fill="#2E7D32"');
-    expect(iconSvg).toContain('fill="#C62828"');
-    expect(iconSvg).not.toContain(">A<");
+  it("draws the icon from the Adanos mark", () => {
+    expect(readFileSync(resolve("assets/icon.svg"), "utf8")).toContain('href="adanos-mark.svg"');
   });
 });

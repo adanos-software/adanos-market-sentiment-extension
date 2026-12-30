@@ -57,9 +57,10 @@ function render(settings: Settings, message = ""): void {
   app.replaceChildren(
     el("div", { class: "shell" }, [
       el("header", { class: "brand" }, [
-        el("div", {}, [el("p", { class: "eyebrow" }, [PRODUCT_NAME]), el("h1", {}, ["Settings"])]),
+        el("img", { alt: PRODUCT_NAME, class: "brand-logo", height: "28", src: "images/adanos-logo.svg", width: "98" }),
       ]),
-      el("section", { class: "card stack" }, [
+      el("h1", {}, ["Settings"]),
+      el("section", { class: "box stack" }, [
         el("label", { class: "label" }, ["Adanos API key"]),
         apiKey,
         el("label", { class: "label" }, ["Default source"]),
@@ -69,7 +70,7 @@ function render(settings: Settings, message = ""): void {
         el("label", { class: "label" }, ["Default stock watchlist"]),
         watchlist,
         save,
-        message ? el("div", { class: "alert" }, [message]) : el("div", { class: "hidden" }),
+        message ? el("div", { class: "notice", role: "status" }, [message]) : el("div", { class: "hidden" }),
       ]),
       el("footer", { class: "footer" }, [
         el("a", { href: "https://adanos.com", target: "_blank", rel: "noreferrer" }, ["Get API key"]),

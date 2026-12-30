@@ -1,3 +1,6 @@
+import { cardFigures, cardHead, sourceSwitcher, type CardRecord } from "./card";
+import { DEFAULT_SOURCE, STOCK_SOURCES, isStockSource, type StockSource } from "./sources";
+
 (() => {
 if (document.documentElement.dataset.adanosMarketSentimentLoaded === "true") {
   return;
@@ -8,9 +11,7 @@ const API_BASE_URL = "https://api.adanos.org";
 const MAX_PAGE_TICKERS = 80;
 const MAX_TICKERS_PER_TEXT_NODE = 8;
 const TOOLTIP_OFFSET = 14;
-const PRODUCT_NAME = "Adanos Market Sentiment";
 const SETTINGS_KEYS = ["adanos.marketSentiment.settings", "adanos.sentimentLens.settings"];
-const DEFAULT_SOURCE: StockSource = "reddit";
 const SKIP_SELECTOR = [
   "button",
   "code",
@@ -26,58 +27,23 @@ const SKIP_SELECTOR = [
   ".adanos-ms-tooltip",
 ].join(",");
 
-const STOCK_SOURCES = {
-  reddit: {
-    label: "Reddit",
-    path: "reddit/stocks/v1",
-  },
-  x: {
-    label: "X / FinTwit",
-    path: "x/stocks/v1",
-  },
-  news: {
-    label: "News",
-    path: "news/stocks/v1",
-  },
-} as const;
-
-type StockSource = keyof typeof STOCK_SOURCES;
-
-const STOCK_SOURCE_KEYS = Object.keys(STOCK_SOURCES) as StockSource[];
-
 type Settings = {
   apiKey: string;
   days: number;
   source: StockSource;
 };
 
-type SentimentRecord = {
-  bullishPct: number | null;
-  buzzScore: number | null;
-  companyName: string | null;
-  mentions: number | null;
-  sentimentScore: number | null;
-  sourceCount: number | null;
-  ticker: string;
-  trend: string | null;
-  trendHistory: number[];
-  uniqueTweets: number | null;
-};
-
 type RawSentimentRecord = {
+  bearish_pct?: unknown;
   bullish_pct?: unknown;
   buzz?: unknown;
   buzz_score?: unknown;
   company_name?: unknown;
   mentions?: unknown;
-  score?: unknown;
-  sentiment_score?: unknown;
-  source_count?: unknown;
   symbol?: unknown;
   ticker?: unknown;
   trend?: unknown;
   trend_history?: unknown;
-  unique_tweets?: unknown;
 };
 
 type ApiErrorDetail = {
@@ -121,16 +87,12 @@ const EXCLUDED_SCAN_WORDS = new Set([
   "WITH",
 ]);
 const AMBIGUOUS_SCAN_TICKERS = new Set(["AI", "ARE", "CAN", "IT", "ON", "OR", "SO", "TO", "US"]);
-const resultCache = new Map<string, Promise<SentimentRecord | null>>();
+const resultCache = new Map<string, Promise<CardRecord | null>>();
 let settingsPromise: Promise<Settings> | null = null;
 let tooltip: HTMLElement | null = null;
 let activeState: TooltipState | null = null;
 let detectedTickerCount = 0;
 let scanTimer: number | null = null;
-
-function isStockSource(value: string): value is StockSource {
-  return Object.prototype.hasOwnProperty.call(STOCK_SOURCES, value);
-}
 
 function normalizeTicker(input: string): string | null {
   const ticker = input.trim().replace(/^\$/, "").toUpperCase();
@@ -185,21 +147,19 @@ function toNumberArray(value: unknown): number[] {
   return value.map((item) => toNumber(item)).filter((item): item is number => item !== null);
 }
 
-function normalizeRecord(record: RawSentimentRecord): SentimentRecord | null {
+function normalizeRecord(record: RawSentimentRecord): CardRecord | null {
   const ticker = toStringValue(record.ticker) ?? toStringValue(record.symbol);
   if (!ticker) return null;
 
   return {
+    bearishPct: toNumber(record.bearish_pct),
     bullishPct: toNumber(record.bullish_pct),
     buzzScore: toNumber(record.buzz_score ?? record.buzz),
     companyName: toStringValue(record.company_name),
     mentions: toNumber(record.mentions),
-    sentimentScore: toNumber(record.sentiment_score ?? record.score),
-    sourceCount: toNumber(record.source_count),
     ticker: ticker.replace(/^\$/, "").toUpperCase(),
     trend: toStringValue(record.trend),
     trendHistory: toNumberArray(record.trend_history),
-    uniqueTweets: toNumber(record.unique_tweets),
   };
 }
 
@@ -241,7 +201,7 @@ async function loadSettings(): Promise<Settings> {
   return sanitizeSettings(result[SETTINGS_KEYS[0]] ?? result[SETTINGS_KEYS[1]]);
 }
 
-async function compareSentiment(settings: Settings, ticker: string): Promise<SentimentRecord[]> {
+async function compareSentiment(settings: Settings, ticker: string): Promise<CardRecord[]> {
   if (!settings.apiKey.trim()) throw new Error("Add your Adanos API key to continue.");
 
   const endpoint = new URL(`${API_BASE_URL}/${STOCK_SOURCES[settings.source].path}/compare`);
@@ -273,7 +233,7 @@ async function compareSentiment(settings: Settings, ticker: string): Promise<Sen
   };
   return (payload.stocks ?? payload.data ?? payload.results ?? [])
     .map((record) => normalizeRecord(record))
-    .filter((record): record is SentimentRecord => Boolean(record));
+    .filter((record): record is CardRecord => Boolean(record));
 }
 
 function getSettings(): Promise<Settings> {
@@ -281,62 +241,10 @@ function getSettings(): Promise<Settings> {
   return settingsPromise;
 }
 
-function formatNumber(value: number | null, digits = 0): string {
-  if (value === null) return "-";
-  return value.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: digits });
-}
-
-function sourceActivity(record: SentimentRecord, source: StockSource): [string, string] {
-  switch (source) {
-    case "reddit":
-      return ["Mentions", formatNumber(record.mentions, 0)];
-    case "x":
-      return ["Tweets", formatNumber(record.uniqueTweets, 0)];
-    case "news":
-      return ["Sources", formatNumber(record.sourceCount, 0)];
-  }
-}
-
-function sourceActivitySummary(record: SentimentRecord, source: StockSource): string {
-  switch (source) {
-    case "reddit":
-      return `${formatNumber(record.mentions, 0)} mentions`;
-    case "x":
-      return `${formatNumber(record.uniqueTweets, 0)} tweets`;
-    case "news":
-      return `${formatNumber(record.sourceCount, 0)} sources`;
-  }
-}
-
-function sourceContextSummary(source: StockSource): string {
-  switch (source) {
-    case "reddit":
-      return "across Reddit communities";
-    case "x":
-      return "across X / FinTwit";
-    case "news":
-      return "across market news sources";
-  }
-}
-
-function sentimentSummary(value: number | null): string {
-  if (value === null) return "mixed";
-  if (value > 0.05) return "bullish";
-  if (value < -0.05) return "bearish";
-  return "neutral";
-}
-
-function trendClass(trend: string | null): string {
-  if (trend === "rising") return "rising";
-  if (trend === "falling") return "falling";
-  if (trend === "stable") return "stable";
-  return "unknown";
-}
-
 function ensureTooltip(): HTMLElement {
   if (tooltip) return tooltip;
   tooltip = document.createElement("aside");
-  tooltip.className = "adanos-ms-tooltip";
+  tooltip.className = "adanos-ms-card adanos-ms-tooltip";
   tooltip.setAttribute("role", "status");
   document.documentElement.append(tooltip);
   return tooltip;
@@ -344,212 +252,39 @@ function ensureTooltip(): HTMLElement {
 
 function moveTooltip(state: TooltipState): void {
   const card = ensureTooltip();
-  const width = 280;
+  const width = 360;
   const left = Math.min(window.scrollX + state.pointerX + TOOLTIP_OFFSET, window.scrollX + window.innerWidth - width - 12);
   const top = window.scrollY + state.pointerY + TOOLTIP_OFFSET;
   card.style.left = `${Math.max(12, left)}px`;
   card.style.top = `${Math.max(12, top)}px`;
 }
 
-function metric(label: string, value: string, tone = ""): HTMLElement {
-  const item = document.createElement("div");
-  item.className = "adanos-ms-metric";
-
-  const metricLabel = document.createElement("span");
-  metricLabel.className = "adanos-ms-metric-label";
-  metricLabel.textContent = label;
-
-  const metricValue = document.createElement("strong");
-  metricValue.className = `adanos-ms-metric-value ${tone}`.trim();
-  metricValue.textContent = value;
-
-  item.append(metricLabel, metricValue);
-  return item;
-}
-
-function logoTile(ticker: string): HTMLElement {
-  const tile = document.createElement("div");
-  tile.className = "adanos-ms-logo";
-  tile.textContent = ticker.slice(0, 1);
-  return tile;
-}
-
-function renderLoading(ticker: string, source: StockSource): void {
+function show(ticker: string, source: StockSource, companyName: string | null, body: HTMLElement[]): void {
   const card = ensureTooltip();
-  card.replaceChildren();
   card.classList.add("visible");
-  card.append(tooltipHeader(ticker), sourceSwitcher(ticker, source), tooltipBodyText("Loading Adanos sentiment..."));
-}
-
-function renderMissingKey(ticker: string, source: StockSource): void {
-  const card = ensureTooltip();
-  card.replaceChildren();
-  card.classList.add("visible");
-  card.append(
-    tooltipHeader(ticker),
-    sourceSwitcher(ticker, source),
-    tooltipBodyText("Add your Adanos API key in the extension popup to enable click-to-open ticker sentiment."),
-    tooltipFooter(),
+  card.replaceChildren(
+    cardHead(ticker, companyName),
+    sourceSwitcher(source, (next) => void loadSource(ticker, next)),
+    ...body,
+    footer(),
   );
 }
 
-function renderError(ticker: string, source: StockSource, message: string): void {
-  const card = ensureTooltip();
-  card.replaceChildren();
-  card.classList.add("visible");
-  card.append(tooltipHeader(ticker), sourceSwitcher(ticker, source), tooltipBodyText(message), tooltipFooter());
-}
-
-function renderSentiment(record: SentimentRecord, source: StockSource): void {
-  const card = ensureTooltip();
-  const [activityLabel, activityValue] = sourceActivity(record, source);
-  const metrics = document.createElement("div");
-  metrics.className = "adanos-ms-metrics";
-  metrics.append(
-    metric("Buzz Score", formatNumber(record.buzzScore, 1)),
-    metric("Bullish", record.bullishPct === null ? "-" : `${formatNumber(record.bullishPct, 0)}%`, "positive"),
-    metric(activityLabel, activityValue),
-    metric("Trend", trendDisplay(record.trend), trendClass(record.trend)),
-  );
-
-  card.replaceChildren();
-  card.classList.add("visible");
-  card.append(
-    tooltipHeader(record.ticker, source, record.companyName),
-    sourceSwitcher(record.ticker, source),
-    metrics,
-    trendSparkline(record.trendHistory),
-    trendSummary(record, source),
-  );
-}
-
-function tooltipHeader(ticker: string, source?: StockSource, companyName?: string | null): HTMLElement {
-  const header = document.createElement("header");
-  header.className = "adanos-ms-tooltip-head";
-
-  const copy = document.createElement("div");
-  copy.className = "adanos-ms-title";
-  const title = document.createElement("strong");
-  title.textContent = ticker;
-  const subtitle = document.createElement("span");
-  subtitle.textContent = companyName || PRODUCT_NAME;
-  copy.append(title, subtitle);
-
-  const left = document.createElement("div");
-  left.className = "adanos-ms-title-wrap";
-  left.append(logoTile(ticker), copy);
-
-  const label = document.createElement("span");
-  label.className = "adanos-ms-source-label";
-  label.textContent = source ? `${STOCK_SOURCES[source].label} sentiment` : "Social sentiment";
-
-  header.append(left, label);
-  return header;
-}
-
-function sourceSwitcher(ticker: string, activeSource: StockSource): HTMLElement {
-  const switcher = document.createElement("div");
-  switcher.className = "adanos-ms-source-switcher";
-  switcher.setAttribute("aria-label", "Sentiment source");
-
-  for (const source of STOCK_SOURCE_KEYS) {
-    const button = document.createElement("button");
-    button.className = `adanos-ms-source ${source === activeSource ? "active" : ""}`;
-    button.type = "button";
-    button.textContent = STOCK_SOURCES[source].label;
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      void loadSource(ticker, source);
-    });
-    switcher.append(button);
-  }
-
-  return switcher;
-}
-
-function tooltipBodyText(text: string): HTMLElement {
+function bodyText(text: string): HTMLElement {
   const body = document.createElement("p");
   body.className = "adanos-ms-body";
   body.textContent = text;
   return body;
 }
 
-function trendDisplay(trend: string | null): string {
-  if (trend === "falling") return "↓ falling";
-  if (trend === "rising") return "↑ rising";
-  return trend ?? "-";
-}
-
-function trendSparkline(values: number[]): HTMLElement {
-  const section = document.createElement("section");
-  section.className = "adanos-ms-trendline";
-
-  const label = document.createElement("span");
-  label.className = "adanos-ms-section-label";
-  label.textContent = "7-day trend";
-
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 356 58");
-  svg.setAttribute("aria-hidden", "true");
-
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", sparklinePath(values));
-  path.setAttribute("fill", "none");
-  path.setAttribute("stroke", "#9b9b9b");
-  path.setAttribute("stroke-width", "1.2");
-  path.setAttribute("stroke-linecap", "round");
-  path.setAttribute("stroke-linejoin", "round");
-  svg.append(path);
-
-  section.append(label, svg);
-  return section;
-}
-
-function sparklinePath(values: number[]): string {
-  const normalized = values.length >= 2 ? values.slice(-7) : [41, 46, 43, 54, 42, 42.5, 41.8];
-  const min = Math.min(...normalized);
-  const max = Math.max(...normalized);
-  const range = max - min || 1;
-
-  return normalized
-    .map((value, index) => {
-      const x = (index / (normalized.length - 1)) * 334 + 11;
-      const y = 48 - ((value - min) / range) * 34;
-      return `${index === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
-    })
-    .join(" ");
-}
-
-function trendSummary(record: SentimentRecord, source: StockSource): HTMLElement {
-  const section = document.createElement("section");
-  section.className = "adanos-ms-summary";
-
-  const label = document.createElement("span");
-  label.className = "adanos-ms-section-label";
-  label.textContent = "Trend summary";
-
-  const text = document.createElement("p");
-  text.textContent = `${STOCK_SOURCES[source].label} sentiment for ${record.ticker} is currently ${sentimentSummary(
-    record.sentimentScore,
-  )} with ${sourceActivitySummary(record, source)} ${sourceContextSummary(source)}. Buzz is ${formatNumber(
-    record.buzzScore,
-    1,
-  )} and momentum is ${record.trend ?? "not available"}.`;
-
-  const footer = tooltipFooter();
-  section.append(label, text, footer);
-  return section;
-}
-
-function tooltipFooter(): HTMLElement {
-  const footer = document.createElement("a");
-  footer.className = "adanos-ms-footer";
-  footer.href = "https://adanos.com";
-  footer.target = "_blank";
-  footer.rel = "noreferrer";
-  footer.textContent = "Powered by Adanos";
-  return footer;
+function footer(): HTMLElement {
+  const link = document.createElement("a");
+  link.className = "adanos-ms-footer";
+  link.href = "https://adanos.com";
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  link.textContent = "Powered by Adanos";
+  return link;
 }
 
 function hideTooltip(): void {
@@ -565,7 +300,7 @@ function hideTooltipOnOutsideClick(event: MouseEvent): void {
   hideTooltip();
 }
 
-function fetchTicker(settings: Settings, ticker: string): Promise<SentimentRecord | null> {
+function fetchTicker(settings: Settings, ticker: string): Promise<CardRecord | null> {
   const cacheKey = `${settings.source}:${settings.days}:${ticker}`;
   const cached = resultCache.get(cacheKey);
   if (cached) return cached;
@@ -583,23 +318,23 @@ async function loadSource(ticker: string, source: StockSource): Promise<void> {
   if (activeState) activeState.source = source;
 
   if (!settings.apiKey) {
-    renderMissingKey(ticker, source);
+    show(ticker, source, null, [bodyText("Add your Adanos API key in the extension popup to see the sentiment of a ticker.")]);
     return;
   }
 
-  renderLoading(ticker, source);
+  show(ticker, source, null, [bodyText("Loading Adanos sentiment...")]);
 
   try {
     const record = await fetchTicker(settings, ticker);
     if (!activeState || activeState.ticker !== ticker || activeState.source !== source) return;
     if (!record) {
-      renderError(ticker, source, "No sentiment data found for this ticker.");
+      show(ticker, source, null, [bodyText("No sentiment data found for this ticker.")]);
       return;
     }
-    renderSentiment(record, source);
+    show(record.ticker, source, record.companyName, cardFigures(record, settings.days));
   } catch (error) {
     if (!activeState || activeState.ticker !== ticker || activeState.source !== source) return;
-    renderError(ticker, source, error instanceof Error ? error.message : "Unable to load sentiment.");
+    show(ticker, source, null, [bodyText(error instanceof Error ? error.message : "Unable to load sentiment.")]);
   }
 }
 
