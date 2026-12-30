@@ -9,7 +9,7 @@ market sentiment for selected stock tickers from the Adanos Market Sentiment API
 - Enable page ticker detection from the popup and show a sentiment card after
   clicking a detected symbol.
 - Compare up to 10 stock tickers from the popup.
-- Show source-specific activity metrics for each sentiment source.
+- Show Buzz Score, mentions, bearish and bullish share and the buzz of the last 7 days.
 - Choose one of three stock sentiment sources:
   - Reddit
   - X / FinTwit

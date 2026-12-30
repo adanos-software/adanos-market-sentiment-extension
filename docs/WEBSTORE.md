@@ -19,8 +19,8 @@ stock sentiment directly from Chrome.
 
 Highlight a ticker such as `NVDA`, `TSLA`, or `$AAPL`, right-click, and choose
 `Check Adanos sentiment`. You can also enable ticker detection on the current
-page from the extension popup; detected stock tickers show a Stock Sentiment
-Card-style preview after click. You can open the extension popup and compare a
+page from the extension popup; detected stock tickers show a sentiment card
+after click. You can open the extension popup and compare a
 watchlist of up to 10 stock tickers.
 
 Supported sentiment sources:
@@ -29,8 +29,8 @@ Supported sentiment sources:
 - X / FinTwit
 - News
 
-The extension shows sentiment score, buzz score, bullish ratio, source-specific
-activity metrics, and trend when available from the Adanos Market Sentiment API.
+The extension shows the Buzz Score, mentions, bearish and bullish share, trend and
+the buzz of the last 7 days from the Adanos Market Sentiment API.
 
 Your Adanos API key is stored locally in Chrome local storage and is only sent to
 `https://api.adanos.org` when you request a sentiment lookup.
@@ -50,13 +50,13 @@ only. It is not financial advice.
 
 ## Screenshot Assets
 
-Chrome Web Store screenshots are prepared as 1280x800 PNG files:
+`pnpm build && pnpm store:images` draws the icons and all store pictures. The popup and
+the overlay in them are the built extension with the values of `store/demo/values.json`
+(adanos.com, 7 days to 2026-12-30).
 
-- `output/playwright/screenshots/01-popup-watchlist.png`
-- `output/playwright/screenshots/02-click-ticker-overlay.png`
-- `output/playwright/screenshots/03-source-switcher.png`
-- `output/playwright/screenshots/04-easy-setup.png`
-- `output/playwright/screenshots/05-privacy-permissions.png`
+- Screenshots, 1280x800: `store/images/01-crowd.png` to `store/images/05-privacy.png`
+- Small promo tile, 440x280: `store/images/tile-small.png`
+- Marquee promo tile, 1400x560: `store/images/tile-marquee.png`
 
 ## Permissions Justification
 
