@@ -54,6 +54,23 @@ describe("settings storage", () => {
     });
   });
 
+  it("moves users of the removed Polymarket source to Reddit and keeps their settings", async () => {
+    const { loadSettings } = await import("../src/storage");
+    localStore.set("adanos.marketSentiment.settings", {
+      apiKey: "sk_live_test",
+      days: 14,
+      source: "polymarket",
+      watchlist: ["NVDA"],
+    });
+
+    await expect(loadSettings()).resolves.toMatchObject({
+      apiKey: "sk_live_test",
+      days: 14,
+      source: "reddit",
+      watchlist: ["NVDA"],
+    });
+  });
+
   it("migrates legacy settings", async () => {
     const { loadSettings } = await import("../src/storage");
     localStore.set("adanos.sentimentLens.settings", {

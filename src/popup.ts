@@ -57,8 +57,6 @@ function sourceMetric(record: SentimentRecord, source: StockSource): HTMLElement
       return popupMetric("Mentions", formatNumber(record.mentions, 0));
     case "x":
       return popupMetric("Tweets", formatNumber(record.uniqueTweets, 0));
-    case "polymarket":
-      return popupMetric("Trades", formatNumber(record.tradeCount, 0));
   }
 }
 
@@ -157,8 +155,6 @@ function sourceActivitySummary(record: SentimentRecord, source: StockSource): st
       return `${formatNumber(record.uniqueTweets, 0)} tweets`;
     case "news":
       return `${formatNumber(record.sourceCount, 0)} sources`;
-    case "polymarket":
-      return `${formatNumber(record.tradeCount, 0)} trades`;
   }
 }
 
@@ -170,8 +166,6 @@ function sourceContextSummary(source: StockSource): string {
       return "across X / FinTwit";
     case "news":
       return "across market news sources";
-    case "polymarket":
-      return "across Polymarket stock markets";
   }
 }
 
@@ -231,7 +225,7 @@ function render(state: State): void {
         el("div", {}, [el("p", { class: "eyebrow" }, ["Real-time market sentiment API"]), el("h1", {}, [PRODUCT_NAME])]),
       ]),
       state.settings.apiKey
-        ? el("p", { class: "muted" }, ["Check stock sentiment across Reddit, X, News, and Polymarket with one Adanos API key."])
+        ? el("p", { class: "muted" }, ["Check stock sentiment across Reddit, X, and News with one Adanos API key."])
         : el("section", { class: "card stack" }, [
             el("p", { class: "eyebrow" }, ["Quick setup"]),
             el("h2", {}, ["Add your Adanos API key"]),

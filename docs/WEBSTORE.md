@@ -6,7 +6,7 @@ Name: Adanos Market Sentiment
 
 Short description:
 
-> Instant stock market sentiment from Reddit, X, News and Polymarket for selected tickers.
+> Instant stock market sentiment from Reddit, X, and News for selected tickers.
 
 Single purpose:
 
@@ -28,7 +28,6 @@ Supported sentiment sources:
 - Reddit
 - X / FinTwit
 - News
-- Polymarket
 
 The extension shows sentiment score, buzz score, bullish ratio, source-specific
 activity metrics, and trend when available from the Adanos Market Sentiment API.
@@ -71,6 +70,9 @@ Chrome Web Store screenshots are prepared as 1280x800 PNG files:
 
 ## Review Guardrails
 
+- No prediction-market or gambling source, link, or mention in the package, the
+  listing, or the screenshots. Chrome Web Store rejected 1.0.4 for the Polymarket
+  source (violation "Grey Copper", 2026-12-30).
 - Manifest V3 only.
 - No remote JavaScript.
 - No analytics.

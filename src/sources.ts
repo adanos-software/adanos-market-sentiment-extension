@@ -14,11 +14,6 @@ export const STOCK_SOURCES = {
     path: "news/stocks/v1",
     summary: "Financial publisher coverage and market headlines.",
   },
-  polymarket: {
-    label: "Polymarket",
-    path: "polymarket/stocks/v1",
-    summary: "Prediction-market activity and probability-implied signals.",
-  },
 } as const;
 
 export type StockSource = keyof typeof STOCK_SOURCES;
