@@ -36,7 +36,7 @@ activity metrics, and trend when available from the Adanos Market Sentiment API.
 Your Adanos API key is stored locally in Chrome local storage and is only sent to
 `https://api.adanos.org` when you request a sentiment lookup.
 
-Learn more: https://adanos.org
+Learn more: https://adanos.com
 
 API docs: https://api.adanos.org/docs/
 
@@ -45,9 +45,9 @@ only. It is not financial advice.
 
 ## Store URLs
 
-- Developer website: https://adanos.org
-- Privacy policy: https://adanos.org/privacy
-- Support URL: https://adanos.org/contact
+- Developer website: https://adanos.com
+- Privacy policy: https://adanos.com/privacy
+- Support URL: https://adanos.com/contact
 
 ## Screenshot Assets
 

@@ -27,9 +27,9 @@ current partial day's value is not expected to equal the selected-period
 
 ## Links
 
-- Adanos: https://adanos.org
+- Adanos: https://adanos.com
 - API docs: https://api.adanos.org/docs/
-- Privacy policy: https://adanos.org/privacy
+- Privacy policy: https://adanos.com/privacy
 
 ## Development
 

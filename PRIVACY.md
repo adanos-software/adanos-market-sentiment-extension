@@ -51,4 +51,4 @@ Store User Data Policy, including the Limited Use requirements.
 
 ## Contact
 
-For privacy questions, contact: contact@adanos.org
+For privacy questions, contact: contact@adanos.com

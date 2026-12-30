@@ -4,7 +4,7 @@
   "short_name": "Adanos MS",
   "version": "1.0.3",
   "description": "Check stock market sentiment from Reddit, X, News, and Polymarket for selected tickers.",
-  "homepage_url": "https://adanos.org",
+  "homepage_url": "https://adanos.com",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
