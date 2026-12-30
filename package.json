@@ -1,6 +1,6 @@
 {
   "name": "adanos-market-sentiment",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Chrome extension for stock market sentiment from the Adanos Market Sentiment API.",
   "private": true,
   "type": "module",

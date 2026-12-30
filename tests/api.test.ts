@@ -82,10 +82,7 @@ describe("Adanos API client", () => {
         stocks: [
           {
             ticker: "AAPL",
-            trade_count: 14,
-            market_count: 4,
-            unique_traders: 8,
-            total_liquidity: 21000,
+            source_count: 14,
             sentiment_score: 0.12,
           },
         ],
@@ -96,16 +93,13 @@ describe("Adanos API client", () => {
       apiKey: "sk_live_test",
       days: 7,
       fetchImpl: fetchMock as unknown as typeof fetch,
-      source: "polymarket",
+      source: "news",
       tickers: ["AAPL"],
     });
 
     expect(results[0]).toMatchObject({
-      marketCount: 4,
+      sourceCount: 14,
       ticker: "AAPL",
-      totalLiquidity: 21000,
-      tradeCount: 14,
-      uniqueTraders: 8,
     });
   });
 

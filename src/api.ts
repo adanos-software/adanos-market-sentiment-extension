@@ -7,20 +7,16 @@ export type SentimentRecord = {
   bullishPct: number | null;
   buzzScore: number | null;
   companyName: string | null;
-  marketCount: number | null;
   mentions: number | null;
   sentimentScore: number | null;
   sourceCount: number | null;
   subredditCount: number | null;
   ticker: string;
-  totalLiquidity: number | null;
   totalUpvotes: number | null;
-  tradeCount: number | null;
   trend: string | null;
   trendHistory: number[];
   uniquePosts: number | null;
   uniqueTweets: number | null;
-  uniqueTraders: number | null;
 };
 
 type RawSentimentRecord = {
@@ -29,7 +25,6 @@ type RawSentimentRecord = {
   buzz?: unknown;
   buzz_score?: unknown;
   company_name?: unknown;
-  market_count?: unknown;
   mentions?: unknown;
   score?: unknown;
   sentiment_score?: unknown;
@@ -37,13 +32,10 @@ type RawSentimentRecord = {
   subreddit_count?: unknown;
   symbol?: unknown;
   ticker?: unknown;
-  total_liquidity?: unknown;
   total_upvotes?: unknown;
-  trade_count?: unknown;
   trend?: unknown;
   trend_history?: unknown;
   unique_posts?: unknown;
-  unique_traders?: unknown;
   unique_tweets?: unknown;
 };
 
@@ -94,20 +86,16 @@ function normalizeRecord(record: RawSentimentRecord): SentimentRecord | null {
     bullishPct: toNumber(record.bullish_pct),
     buzzScore: toNumber(record.buzz_score ?? record.buzz),
     companyName: toStringValue(record.company_name),
-    marketCount: toNumber(record.market_count),
     mentions: toNumber(record.mentions),
     sentimentScore: toNumber(record.sentiment_score ?? record.score),
     sourceCount: toNumber(record.source_count),
     subredditCount: toNumber(record.subreddit_count),
     ticker: ticker.replace(/^\$/, "").toUpperCase(),
-    totalLiquidity: toNumber(record.total_liquidity),
     totalUpvotes: toNumber(record.total_upvotes),
-    tradeCount: toNumber(record.trade_count),
     trend: toStringValue(record.trend),
     trendHistory: toNumberArray(record.trend_history),
     uniquePosts: toNumber(record.unique_posts),
     uniqueTweets: toNumber(record.unique_tweets),
-    uniqueTraders: toNumber(record.unique_traders),
   };
 }
 

@@ -39,10 +39,6 @@ const STOCK_SOURCES = {
     label: "News",
     path: "news/stocks/v1",
   },
-  polymarket: {
-    label: "Polymarket",
-    path: "polymarket/stocks/v1",
-  },
 } as const;
 
 type StockSource = keyof typeof STOCK_SOURCES;
@@ -63,7 +59,6 @@ type SentimentRecord = {
   sentimentScore: number | null;
   sourceCount: number | null;
   ticker: string;
-  tradeCount: number | null;
   trend: string | null;
   trendHistory: number[];
   uniqueTweets: number | null;
@@ -80,7 +75,6 @@ type RawSentimentRecord = {
   source_count?: unknown;
   symbol?: unknown;
   ticker?: unknown;
-  trade_count?: unknown;
   trend?: unknown;
   trend_history?: unknown;
   unique_tweets?: unknown;
@@ -203,7 +197,6 @@ function normalizeRecord(record: RawSentimentRecord): SentimentRecord | null {
     sentimentScore: toNumber(record.sentiment_score ?? record.score),
     sourceCount: toNumber(record.source_count),
     ticker: ticker.replace(/^\$/, "").toUpperCase(),
-    tradeCount: toNumber(record.trade_count),
     trend: toStringValue(record.trend),
     trendHistory: toNumberArray(record.trend_history),
     uniqueTweets: toNumber(record.unique_tweets),
@@ -301,8 +294,6 @@ function sourceActivity(record: SentimentRecord, source: StockSource): [string, 
       return ["Tweets", formatNumber(record.uniqueTweets, 0)];
     case "news":
       return ["Sources", formatNumber(record.sourceCount, 0)];
-    case "polymarket":
-      return ["Trades", formatNumber(record.tradeCount, 0)];
   }
 }
 
@@ -314,8 +305,6 @@ function sourceActivitySummary(record: SentimentRecord, source: StockSource): st
       return `${formatNumber(record.uniqueTweets, 0)} tweets`;
     case "news":
       return `${formatNumber(record.sourceCount, 0)} sources`;
-    case "polymarket":
-      return `${formatNumber(record.tradeCount, 0)} trades`;
   }
 }
 
@@ -327,8 +316,6 @@ function sourceContextSummary(source: StockSource): string {
       return "across X / FinTwit";
     case "news":
       return "across market news sources";
-    case "polymarket":
-      return "across Polymarket stock markets";
   }
 }
 

@@ -10,11 +10,10 @@ market sentiment for selected stock tickers from the Adanos Market Sentiment API
   clicking a detected symbol.
 - Compare up to 10 stock tickers from the popup.
 - Show source-specific activity metrics for each sentiment source.
-- Choose one of four stock sentiment sources:
+- Choose one of three stock sentiment sources:
   - Reddit
   - X / FinTwit
   - News
-  - Polymarket
 - Store the Adanos API key locally in Chrome local storage.
 - Minimal API host access: `https://api.adanos.org/*`. Page ticker detection is
   activated with `activeTab` only after explicit user action from the popup.

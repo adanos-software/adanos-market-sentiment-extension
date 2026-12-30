@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -23,7 +23,7 @@ describe("Chrome Web Store scope", () => {
 
     expect(manifest.name).toBe("Adanos Market Sentiment");
     expect(manifest.short_name).toBe("Adanos MS");
-    expect(manifest.version).toBe("1.0.4");
+    expect(manifest.version).toBe("1.0.5");
     expect(manifest.permissions).toEqual(["storage", "contextMenus", "activeTab", "scripting"]);
     expect(manifest.host_permissions).toEqual(["https://api.adanos.org/*"]);
     expect(manifest.content_scripts).toBeUndefined();
@@ -39,15 +39,29 @@ describe("Chrome Web Store scope", () => {
     expect(popupScript).toContain("Enable ticker detection on this page");
   });
 
-  it("uses Reddit, X, News, Polymarket as the source order", () => {
+  it("uses Reddit, X, News as the source order", () => {
     expect(DEFAULT_SOURCE).toBe("reddit");
-    expect(Object.keys(STOCK_SOURCES)).toEqual(["reddit", "x", "news", "polymarket"]);
+    expect(Object.keys(STOCK_SOURCES)).toEqual(["reddit", "x", "news"]);
     expect(Object.values(STOCK_SOURCES).map((source) => source.path)).toEqual([
       "reddit/stocks/v1",
       "x/stocks/v1",
       "news/stocks/v1",
-      "polymarket/stocks/v1",
     ]);
+  });
+
+  it("ships no prediction-market source or mention, which the Chrome Web Store rejects", () => {
+    const shipped = [
+      ...["src", "public"].flatMap((dir) =>
+        readdirSync(resolve(dir), { recursive: true, encoding: "utf8" }).map((file) => `${dir}/${file}`),
+      ),
+      "popup.html",
+      "options.html",
+      "output/playwright/store-screenshots.html",
+    ].filter((file) => /\.(ts|css|json|html)$/.test(file));
+
+    for (const file of shipped) {
+      expect(readFileSync(resolve(file), "utf8"), file).not.toMatch(/polymarket|prediction.market|gambl/i);
+    }
   });
 
   it("keeps the content script self-contained for Chrome MV3", () => {
